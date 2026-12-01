@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+  # ─────────────────────────────────────────
+  # PostgreSQL Database
+  # ─────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: carpool_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: carpool_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d carpool_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ─────────────────────────────────────────
+  # Carpool Backend Application
+  # ─────────────────────────────────────────
+  carpool-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: carpool_app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Database
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/carpool_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # JWT (override with a strong secret in production)
+      APP_JWT_SECRET: "9a3f2c4e6b8a1d0f5e7c3b9a2d4e6f8a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e"
+      APP_JWT_EXPIRATION_MS: "86400000"
+      # Fare Config
+      CARPOOL_FARE_BASE_FARE: "20.0"
+      CARPOOL_FARE_RATE_PER_KM: "8.0"
+      # Scheduler
+      CARPOOL_SCHEDULER_REQUEST_EXPIRY_ENABLED: "true"
+      CARPOOL_SCHEDULER_REQUEST_EXPIRY_FIXED_RATE_MS: "60000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  postgres_data:
+    driver: local
+

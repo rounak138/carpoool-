@@ -1,0 +1,15 @@
+.env
+*.env
+target/
+*.class
+*.jar
+*.war
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+

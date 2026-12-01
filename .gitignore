@@ -1,0 +1,28 @@
+# Compiled class files and Maven build output
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# Log files
+*.log
+
+# Environment and secrets
+.env
+*.env
+
+# IDE and OS metadata
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# Local sandbox/machine-specific Maven wrapper helper
+mvnw.cmd
